@@ -25,7 +25,8 @@ I'm still not sure about the reset. Up to now we decided to keep an arrow that g
 
 
 ### Entry � 2026-11-19
-**Commit reference:** `<!-- paste: git log --oneline -1 -->`
+**Commit reference:** 
+1165004 `<!-- paste: git log --oneline -1 -->`
 
 **What I implemented or decided:**
 I fixed the state diagram by adding a transition condition, counter>=10, and by adding the missing outputs in Idle state
