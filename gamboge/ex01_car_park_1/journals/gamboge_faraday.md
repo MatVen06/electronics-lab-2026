@@ -63,7 +63,7 @@ I am not sure if using a buffer for the counter is the best idea. I find the log
 ---
 
 ### Entry — 2026-11-26 
-**Commit reference:** [IMPL] Implementation of the testbench for scenario 1: normal entry. Test is passed without errors.
+**Commit reference:** [TEST] Implementation of the testbench for scenario 1: normal entry. Test is passed without errors.
 
 **What I implemented or decided:**
 I decided to check if the system goes back to idle from the outputs of the leds and the display.
@@ -81,7 +81,7 @@ I am not sure wheter it would be better to encode the states and put them into a
 
 
 ### Entry — 2026-11-30 
-**Commit reference:** [IMPL] Implementation of the testbench for scenario 2, 3 and 4. Stability constraint. Test passed. Testbench completed. 
+**Commit reference:** [TEST] Implementation of the testbench for scenario 2, 3 and 4. Stability constraint. Test passed. Testbench completed. 
 
 **What I implemented or decided:**
 I decided to change the way the password is passed. I input the passwords before we go to wait password so that they will be stable in the wait period of 10 clock cycles.
@@ -96,10 +96,6 @@ The constraint is that passwords must be stable during the 10-clock cycle waitin
 I am not sure whether I put enough checks and whether I should test it more. I just did the 4 scenarios in the handout.
 
 
-
-
-
----
 ## Post-submission reflection
 
 **What worked and why:**
