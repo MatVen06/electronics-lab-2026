@@ -8,7 +8,7 @@
 
 ## Decision log
 
-### Entry — 2026-11-25
+### Entry — 2026-12-2
 **Commit reference:** f28a2f8
 
 **What I implemented or decided:**
