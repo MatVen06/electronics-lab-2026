@@ -150,9 +150,11 @@ begin
                     HEX_2 <= DISPLAY_P;
 
                     -- When back sensor turns off then we can go wait for the password of the next car
-                    if back_sensor = '0' then
+                   if back_sensor = '0' then
+                    counter <= 0;
+                    state   <= S_WAIT_PASSWORD;
+                    elsif counter = 9 then
                         counter <= 0;
-                        state   <= S_WAIT_PASSWORD;
                     else
                         counter <= counter + 1;
                     end if;
