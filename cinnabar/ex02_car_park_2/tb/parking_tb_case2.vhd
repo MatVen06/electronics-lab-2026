@@ -12,7 +12,7 @@
 -- 2) Two cars enter from different gates (Gin1 and Gin2) sequentially.
 -- 3) One car tries to leave from an input gate, then it exits properly.
 -- 4) Three cars enter sequentially: two from Gin1 and one from Gin2.
--- 5) Three cars enter consecutively from Gin1 and a fourth one tries to enter when the parking lot is full.
+-- 5) Three cars enter consecutively from Gin2 and a fourth one tries to enter when the parking lot is full.
 -- ===========================================================================================================
 
 library ieee;
