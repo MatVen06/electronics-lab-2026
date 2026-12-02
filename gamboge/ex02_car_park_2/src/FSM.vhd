@@ -105,7 +105,6 @@ begin
                 end if;
 
             when CAR_DETECTED =>
-                barrier_Gin1 <= '1';
                 if sensor_A_Gin1 = '0' then
                     next_state_Gin1 <= IDLE;
                 elsif sensor_B_Gin1 = '1' then
@@ -144,7 +143,6 @@ begin
                 end if;
 
             when CAR_DETECTED =>
-                barrier_Gin2 <= '1';
                 if sensor_A_Gin2 = '0' then
                     next_state_Gin2 <= IDLE;
                 elsif sensor_B_Gin2 = '1' then
@@ -193,7 +191,6 @@ begin
                 end if;
 
             when PAYMENT_OK =>
-               barrier_Gout1 <= '1'; 
                 payment_accepted_Gout1 <= '1';
                 if sensor_B_Gout1 = '1' then 
                     next_state_Gout1 <= CAR_EXITING;
@@ -243,7 +240,6 @@ begin
                 end if;
 
             when PAYMENT_OK =>
-                barrier_Gout2 <= '1';
                 payment_accepted_Gout2 <= '1';
                 if sensor_B_Gout2 = '1' then 
                     next_state_Gout2 <= CAR_EXITING;
