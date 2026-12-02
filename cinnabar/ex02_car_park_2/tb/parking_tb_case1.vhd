@@ -272,6 +272,10 @@ begin
         assert barrier_Gin2 = '0' report "Barrier Gin2 should be closed" severity warning;
         assert barrier_Gout1 = '0' report "Barrier Gout1 should be closed" severity warning;
         assert barrier_Gout2 = '0' report "Barrier Gout2 should be closed" severity warning;
+        
+        report "Scenario 1 completed";
+        std.env.stop;
+        wait;
     
     end process;
 
