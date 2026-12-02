@@ -81,14 +81,10 @@ DUT : Car_Parking_System_VHDL
 
         -- scenario 1: normal entry
         tb_front_sensor <= '1';
-
-        wait for clk_period; -- wait 1 cycle so the FSM enters WAIT_PASSWORD
-
         tb_password_1 <= "01";
-        wait for clk_period; -- realistically, the driver will put first pswd1 then pswd2.
         tb_password_2 <= "10";
 
-        wait for clk_period * 9; -- wait for the 10-cycle count to finish and move to RIGHT_PASS
+        wait for clk_period * 11;
 
 
         assert (tb_HEX_1 = "0000010" and tb_HEX_2 = "1000000")
@@ -122,16 +118,162 @@ DUT : Car_Parking_System_VHDL
         report "Scenario 1 failed: the system did not go back to IDLE"
         severity error;
 
-        report "Scenario 1 succeeded"
-        severity note;
 
-        -- TODO Scenario 2: wrong password. Remember to reset before starting new scenario.
+        -- Scenario 2: wrong password. 
+        wait for clk_period;
+        tb_reset_n <= '0';
+        tb_front_sensor <= '0';
+        tb_back_sensor <= '0';
+        tb_password_1 <= "00";
+        tb_password_2 <= "00";
+        wait for clk_period * 2;
+        tb_reset_n <= '1';
+        wait for clk_period;
+
+        -- Car arrives
+        tb_front_sensor <= '1';
+        tb_password_1 <= "00";
+        tb_password_2 <= "00";
+        wait for clk_period * 11;
+
+        -- Check red LED blinking: recall it was already on.
 
 
-        -- TODO Scenario 3: Multiple cars. 
+        wait for clk_period / 4;
+        assert (tb_RED_LED = '0')
+        report "Scenario 2 failed: RED_LED did not follow clk low"
+        severity error;
+        
+        wait for clk_period / 2;
+        assert (tb_RED_LED = '1')
+        report "Scenario 2 failed: RED_LED did not follow clk high"
+        severity error;
 
-        -- TODO Scenario 4: Reset.
+        wait until falling_edge(tb_clk);
 
+        assert (tb_HEX_1 = "0000110" and tb_HEX_2 = "0000110")
+        report "Scenario 2 failed: the display did not show 'EE'"
+        severity error;
+
+        -- Wait the led to stop blinking and the state transition back to wait password to happen:
+        tb_password_1 <= "01";
+        tb_password_2 <= "10";
+        wait for clk_period * 12;
+
+        -- check if we are in right_pass:
+        assert (tb_HEX_1 = "0000010" and tb_HEX_2 = "1000000")
+        report "Scenario 2 failed: the system did not go to RIGHT_PASS"
+        severity error;
+
+        wait for clk_period;
+        -- Assume the car goes! Otherwise we go back to wait pass
+        tb_front_sensor <= '0';
+        tb_back_sensor <= '1';
+        wait for clk_period;
+
+        -- Then it goes past back sensor
+        tb_back_sensor <= '0';
+        wait for clk_period * 2;
+
+       -- Scenario 3: Multiple cars 
+        wait for clk_period;
+        tb_reset_n <= '0';
+        tb_front_sensor <= '0';
+        tb_back_sensor <= '0';
+        tb_password_1 <= "00";
+        tb_password_2 <= "00";
+        wait for clk_period * 2;
+        tb_reset_n <= '1';
+        wait for clk_period;
+
+        tb_front_sensor <= '1';
+        tb_password_1 <= "01";
+        tb_password_2 <= "10";
+        wait for clk_period * 11;         
+
+        -- car 1 goes and car 2 arrives.
+        tb_front_sensor <= '1';
+        tb_back_sensor <= '1';
+
+        -- clear password
+        tb_password_1 <= "00";
+        tb_password_2 <= "00";
+        wait for clk_period * 3;
+        
+        -- Verify system enters STOP state ("SP", RED_LED blinking)
+        assert (tb_HEX_1 = "0100100" and tb_HEX_2 = "0001100" and tb_GREEN_LED = '0')
+            report "Scenario 3 failed: system did not enter STOP state ('SP')"
+            severity error;
+
+        wait for clk_period / 4;
+        assert (tb_RED_LED = '0')
+        report "Scenario 3 failed: RED_LED did not follow clk low in STOP"
+        severity error;
+
+        wait for clk_period / 2;
+        assert (tb_RED_LED = '1')
+        report "Scenario 3 failed: RED_LED did not follow clk high in STOP"
+        severity error;
+
+        wait until falling_edge(tb_clk);
+
+        -- car 1 goes away
+        tb_back_sensor <= '0'; 
+
+        -- car 2 enters right password
+        tb_password_1 <= "01";
+        tb_password_2 <= "10";
+        wait for clk_period * 11;
+        
+        -- verify everything goes correctly.
+        assert (tb_HEX_1 = "0000010" and tb_HEX_2 = "1000000")
+        report "Scenario 3 failed: Car 2 did not reach RIGHT_PASS ('GO')"
+        severity error;
+
+        -- Car 2 clears front_sensor and passes back_sensor
+        tb_front_sensor <= '0';
+        tb_back_sensor  <= '1';
+        wait for clk_period;
+        -- car 2 goes away
+        tb_back_sensor  <= '0';
+        wait for clk_period * 2;
+
+        assert (tb_HEX_1 = "1111111" and tb_HEX_2 = "1111111" and tb_GREEN_LED = '0' and tb_RED_LED = '0')
+        report "Scenario 3 failed: system did not return to IDLE after both cars"
+        severity error;
+        
+        -- Scenario 4: Reset.
+        wait for clk_period;
+        tb_reset_n      <= '0';
+        tb_front_sensor <= '0';
+        tb_back_sensor  <= '0';
+        tb_password_1   <= "00";
+        tb_password_2   <= "00";
+        wait for clk_period * 2;
+        tb_reset_n <= '1';
+        wait for clk_period;
+
+        -- Any state, we go to right pass
+        tb_front_sensor <= '1';
+        tb_password_1 <= "01";
+        tb_password_2 <= "10";
+        wait for clk_period * 11;
+
+
+        -- Move to middle of clk high phase (5 ns after rising edge, where GREEN_LED = '1')
+        wait for (clk_period * 3) / 4;
+        assert (tb_GREEN_LED = '1')
+        report "Scenario 4 setup failed: GREEN_LED expected high mid-cycle"
+        severity error;
+
+        --  Assert asynchronous reset
+        tb_reset_n      <= '0';
+        wait for 1 ns; -- Check before any clock edge occurs
+
+        -- Verify IDLE 
+        assert (tb_HEX_1 = "1111111" and tb_HEX_2 = "1111111" and tb_GREEN_LED = '0' and tb_RED_LED = '0')
+        report "Scenario 4 failed: asynchronous reset did not immediately reset to IDLE and outputs are not reset."
+        severity error;
 
         wait;
 
