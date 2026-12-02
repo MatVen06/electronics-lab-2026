@@ -9,7 +9,7 @@
 ## Decision log
 
 ### Entry — 2026-12-2
-**Commit reference:** f28a2f8
+**Commit reference:** 97aa963
 
 **What I implemented or decided:**
 - Implemented the state machine for entry gates Gin1 and Gin2.
