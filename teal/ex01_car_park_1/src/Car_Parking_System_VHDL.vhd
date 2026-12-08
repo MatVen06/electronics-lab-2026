@@ -112,23 +112,16 @@ begin
                             -- queue
                             current_state <= STOP;
                         end if;
-                    else
-                        if front_sensor = '0' then
-                            current_state <= IDLE; 
-                        end if;
                     end if;
 
                 -- STOP (RED LED blinks, display 'SP')
                 when STOP =>
-                    RED_LED <= blink_toggle;
-                    HEX_1 <= "0100100"; -- S
-                    HEX_2 <= "0001100"; -- P
-                    if unsigned(counter_wait) >= 9 then
-                        counter_wait <= "0000";
-                        current_state <= IDLE;
-                    else
-                        counter_wait <= std_logic_vector(unsigned(counter_wait) + 1);
-                    end if;
+                RED_LED <= blink_toggle;
+                HEX_1 <= "0100100"; -- S
+                HEX_2 <= "0001100"; -- P
+                if front_sensor = '1' and back_sensor = '0' then
+                    current_state <= WAIT_PASSWORD;
+                end if;
 
                 when others =>
                     current_state <= IDLE;
